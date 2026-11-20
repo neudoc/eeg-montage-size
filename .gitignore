@@ -1,0 +1,16 @@
+# patient-level material and intermediate results are never committed
+manifest/
+work/
+validation/
+census/
+paper1/
+*.npz
+*.npy
+*.edf
+*.erd
+*.REF
+*.csv
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
