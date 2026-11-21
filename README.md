@@ -26,6 +26,7 @@ No recordings, patient identifiers or derived patient-level data are part of thi
 | Specification | `measure_table.py` | Which of 49 groups of measures four electrodes deliver reliably, approximately or not at all |
 | Robustness | `robustness_p1.py` | Loss of an electrode; an electrode worn at a neighbouring position |
 | Output | `make_tables_p1.py`, `make_figures_p1.py`, `table_helpers.py`, `figstyle.py` | Tables and figures of the manuscript, generated from the result files |
+| Sensitivity to the length of the recording | `variants/`, `window_sensitivity_p1.py` | The whole analysis repeated with 60 s of signal per recording (fixed window 30–90 s; cleanest 60 s within 30–300 s), and the table that compares the three analyses |
 
 ## Requirements
 
@@ -75,6 +76,16 @@ python make_figures_p1.py --representative Fp2-F3-T5-P4
 `evaluate_montages.py` also expects the leave-one-source-out and re-division searches
 (`montage_search.py --tag loso_<source> --sources ...` and `--tag resplit_<n> --resplit <n>`),
 and `cohort_table.py` writes the cohort summary that the tables and the design figure read.
+
+## Sensitivity analysis: 60 s of signal
+
+`variants/` holds the files that differ from the main analysis in two repetitions with 60 s of
+signal per recording, and `variants/README.md` describes how each was run. The repository root is
+the main analysis (window 30–300 s). Supplementary table S7 is written by
+
+```
+python window_sensitivity_p1.py --fixed <folder of the 30-90 s analysis> --cleanest <folder of the cleanest-60-s analysis>
+```
 
 ## Data
 
