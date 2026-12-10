@@ -1,12 +1,17 @@
-# Where to place four EEG electrodes
+# How many EEG electrodes, and where
 
-Analysis code for the study *Where to place four electrodes: a design basis for a reduced EEG
-montage from standard 19-channel clinical recordings of 13 194 patients*.
+Analysis code for two connected analyses of standard 19-channel clinical EEG recordings of 13 194
+patients:
 
-The study asks which four positions of the 10–20 system lose the least of the information in a
-standard 19-channel clinical EEG recording, which measures of a standard recording four
-electrodes can deliver, and how robust the answer is. Every reduced montage is given only its own
-electrodes, re-referenced among themselves, and patients (not recordings) are partitioned.
+- *The number of EEG channels needed depends on the measure: channel selection for spectral power,
+  functional connectivity and microstates* — montages of every size from 2 to 18 electrodes: how
+  much of the recording each size retains, the best positions at each size, and how many electrodes
+  each kind of quantitative measure needs (scripts `k_*.py`, `make_tables_k.py`, `make_figures_k.py`).
+- *Where to place four electrodes* — the detailed analysis of four-electrode montages, which the
+  montage-size analysis builds on and reports as an example of a small montage (scripts `*_p1.py`).
+
+Every reduced montage is given only its own electrodes, re-referenced among themselves, and
+patients (not recordings) are partitioned.
 
 No recordings, patient identifiers or derived patient-level data are part of this repository.
 
@@ -27,6 +32,14 @@ No recordings, patient identifiers or derived patient-level data are part of thi
 | Robustness | `robustness_p1.py` | Loss of an electrode; an electrode worn at a neighbouring position |
 | Output | `make_tables_p1.py`, `make_figures_p1.py`, `table_helpers.py`, `figstyle.py` | Tables and figures of the manuscript, generated from the result files |
 | Sensitivity to the length of the recording | `variants/`, `window_sensitivity_p1.py` | The whole analysis repeated with 60 s of signal per recording (fixed window 30–90 s; cleanest 60 s within 30–300 s), and the table that compares the three analyses |
+| Montage size: exhaustive tables | `k_lookup.py` | Near-ties, electrode frequencies, single-domain bests and a check of stepwise search, from the exhaustive feature tables (2–5 electrodes) |
+| Montage size: signal criterion | `k_signal.py` | Near-ties, electrode frequencies, stability under re-division, and cross-criterion scores at every size |
+| Montage size: representative montage | `k_recommend.py` | One montage per size with the smallest mean relative shortfall from the best by the two criteria; test scores |
+| Montage size: measures | `k_measures.py`, `k_measure_types.py` | Test R² of the 49 groups of measures for the montage of every size; smallest size that delivers each group; means by kind of measure and over all 773 features |
+| Montage size: single domains | `k_domain.py` | Montages chosen for one feature domain at a time, compared with the representative montage |
+| Montage size: sources | `k_sources.py` | Both criteria by recording system and hospital, and with each source withheld from fitting |
+| Clinical tasks (secondary) | `clinical_caueeg.py` | Two diagnostic tasks on the reserved public data set, with a montage's own and reconstructed features |
+| Montage size: output | `make_tables_k.py`, `make_figures_k.py` | Tables and figures of the montage-size manuscript, generated from the result files |
 
 ## Requirements
 
@@ -76,6 +89,30 @@ python make_figures_p1.py --representative Fp2-F3-T5-P4
 `evaluate_montages.py` also expects the leave-one-source-out and re-division searches
 (`montage_search.py --tag loso_<source> --sources ...` and `--tag resplit_<n> --resplit <n>`),
 and `cohort_table.py` writes the cohort summary that the tables and the design figure read.
+
+## Running the analysis by montage size
+
+After the main steps above (the exhaustive feature tables for 2–5 electrodes, the stepwise search
+and the signal criterion), the analysis by montage size is run in this order. The longer steps can
+be interrupted and repeated with `--budget <seconds>`; finished parts are kept in `work/results_k/parts/`.
+
+```
+python k_lookup.py
+python k_signal.py ties
+python k_signal.py stability --seeds 20
+python k_signal.py cross
+python k_recommend.py select
+python k_recommend.py test
+python k_measures.py measures --which representative
+python k_measures.py summary
+python k_measure_types.py
+python k_domain.py search
+python k_domain.py test
+python k_sources.py
+python clinical_caueeg.py --caueeg <folder of the public data set> --montages best   # needs scikit-learn
+python make_tables_k.py
+python make_figures_k.py
+```
 
 ## Sensitivity analysis: 60 s of signal
 
