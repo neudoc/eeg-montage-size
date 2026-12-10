@@ -32,8 +32,8 @@ A variant is run in a folder of its own, next to the folder of the main analysis
 manifest (so that the patients are partitioned identically):
 
 ```
-cp -r four-electrode-eeg-montage window_30_90          # a copy of the repository root
-cp four-electrode-eeg-montage/variants/window_30_90/* window_30_90/
+cp -r eeg-montage-size window_30_90          # a copy of the repository root
+cp eeg-montage-size/variants/window_30_90/* window_30_90/
 cp -r <main analysis>/manifest window_30_90/manifest    # recordings.csv and the private paths
 cp <main analysis>/work/demographics.csv window_30_90/work/
 cd window_30_90
