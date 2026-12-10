@@ -88,7 +88,7 @@ def figure_performance() -> None:
     ax.annotate("feature\nreconstruction", xy=(6, gf[k == 6][0]), xytext=(8.2, 0.078), fontsize=6, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", color=fs.NEUTRAL, linewidth=0.5, shrinkA=1, shrinkB=2))
     ax.set_xlabel("Electrodes in the montage")
-    ax.set_ylabel("Gain from the last electrode added")
+    ax.set_ylabel("Gain (fraction of the full montage)")
     ax.set_xticks([3, 5, 7, 9, 11, 13, 15, 17, 19])
     ax.set_ylim(0, 0.19)
     label(ax, "b")
@@ -119,7 +119,7 @@ def figure_layouts() -> None:
     grid = fig.add_gridspec(4, 6, height_ratios=[1, 1, 1, 1.55], hspace=0.28, wspace=0.05)
     for i, k in enumerate(sorted(rep)):
         ax = fig.add_subplot(grid[i // 6, i % 6])
-        fs.head(ax, selected=rep[k], size=34, title=f"{k} electrodes")
+        fs.head(ax, selected=rep[k], size=50, title=f"{k} electrodes")
         if i == 0:
             label(ax, "a", x=0.08, y=1.0)
     ax = fig.add_subplot(grid[2, 5])
@@ -196,7 +196,9 @@ def figure_measures() -> None:
         spine.set_visible(False)
     for i, (d, m) in enumerate(order):
         for j, s in enumerate(sizes):
-            ax.text(j, i, f"{matrix[i, j]:.2f}"[1:] if 0 <= matrix[i, j] < 0.995 else ("1.0" if matrix[i, j] >= 0.995 else "0"),
+            value = matrix[i, j]
+            shown = "1.0" if value >= 0.995 else ("\u2212" + f"{-value:.2f}"[1:] if value <= -0.005 else f"{abs(value):.2f}"[1:])
+            ax.text(j, i, shown,
                     ha="center", va="center", fontsize=4.6, color="white" if level[i, j] == 2 else fs.INK)
     start = 0
     for domain in DOMAINS:

@@ -57,6 +57,32 @@ def block_of(text: str, label: str) -> str:
     return match.group(0).strip()
 
 
+def finalise(main_tables: list[str], supp: list[str]) -> tuple[list[str], list[str]]:
+    """Edits made after the review of 10 December 2026: tables numbered in the order of first citation
+    (old 4, 5, 6 -> 5, 6, 4), clearer row and caption wording."""
+    renumber = {"4": "5", "5": "6", "6": "4"}
+    out = []
+    for block in main_tables:
+        match = re.match(r"\*\*Table (\d+)\.\*\*", block)
+        if match and match.group(1) in renumber:
+            block = block.replace(match.group(0), f"**Table {renumber[match.group(1)]}.**", 1)
+        out.append(block)
+    out.sort(key=lambda block: int(re.match(r"\*\*Table (\d+)", block).group(1)))
+    edits = [("| Patients with two or more examinations |", "| Patients with two or more examinations (within source) |"),
+             ("and with all 19.", "and with all 19. Categories were assigned before rounding.")]
+    for old, new in edits:
+        hits = [i for i, block in enumerate(out) if old in block]
+        assert len(hits) == 1, old
+        out[hits[0]] = out[hits[0]].replace(old, new, 1)
+    old = "The montages are those ranked first by feature reconstruction in the stepwise search of each size."
+    new = (old + " The row *19, measured features* uses the 773 features measured on the full recording; the row for 19 electrodes "
+           "uses the 2831 inputs computed from the same recording (section 2.6), as for every reduced montage.")
+    hits = [i for i, block in enumerate(supp) if old in block]
+    assert len(hits) == 1
+    supp[hits[0]] = supp[hits[0]].replace(old, new, 1)
+    return out, supp
+
+
 def main() -> None:
     test = read("representative_test.csv")
     rep = [r for r in test if r["role"] in ("representative", "all electrodes")]
@@ -262,6 +288,7 @@ def main() -> None:
         text = text.replace("was derived anew in each analysis by the rule of section 2.8.",
                             "was derived anew in each analysis by the rule of the four-electrode analysis (best mean rank among the montages in the best 1% by both criteria; section 2.8).")
         supp.append(text)
+    main_tables, supp = finalise(main_tables, supp)
     (OUT / "parts").mkdir(parents=True, exist_ok=True)
     (OUT / "parts" / "tables.md").write_text("\n\n".join(main_tables) + "\n", encoding="utf-8")
     (OUT / "parts" / "supplementary_tables.md").write_text("\n\n".join(supp) + "\n", encoding="utf-8")
