@@ -7,8 +7,9 @@ patients:
   functional connectivity and microstates* — montages of every size from 2 to 18 electrodes: how
   much of the recording each size retains, the best positions at each size, and how many electrodes
   each kind of quantitative measure needs (scripts `k_*.py`, `make_tables_k.py`, `make_figures_k.py`).
-- *Where to place four electrodes* — the detailed analysis of four-electrode montages, which the
-  montage-size analysis builds on and reports as an example of a small montage (scripts `*_p1.py`).
+- The detailed analysis of four-electrode montages (scripts `*_p1.py`), which the montage-size
+  analysis builds on and reports as an example of a small montage (section 3.7 and supplementary
+  tables S9–S17 of the manuscript).
 
 Every reduced montage is given only its own electrodes, re-referenced among themselves, and
 patients (not recordings) are partitioned.
@@ -118,7 +119,7 @@ python make_figures_k.py
 
 `variants/` holds the files that differ from the main analysis in two repetitions with 60 s of
 signal per recording, and `variants/README.md` describes how each was run. The repository root is
-the main analysis (window 30–300 s). Supplementary table S7 is written by
+the main analysis (window 30–300 s). Supplementary table S17 of the manuscript is written by
 
 ```
 python window_sensitivity_p1.py --fixed <folder of the 30-90 s analysis> --cleanest <folder of the cleanest-60-s analysis>

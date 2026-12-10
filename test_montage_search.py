@@ -55,5 +55,5 @@ def test_resplit_keeps_patients_together_and_never_uses_test() -> None:
 
 
 def test_montage_names_round_trip() -> None:
-    assert names([16, 3, 13, 6]) == "F3-F8-P3-T6"
-    assert indices("F3-F8-P3-T6") == [3, 6, 13, 16]
+    assert names([15, 3, 12, 1]) == "Fp2-F3-T5-P4"
+    assert indices("Fp2-F3-T5-P4") == [1, 3, 12, 15]
