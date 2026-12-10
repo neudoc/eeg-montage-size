@@ -64,7 +64,7 @@ def head(ax, values: dict[str, float] | None = None, selected: list[str] | None 
                 ax.text(x, y - 0.005, inside.get(name, ""), ha="center", va="center", fontsize=4.6, color="white" if share > 0.5 else INK, zorder=4)
         elif selected is not None and name in selected:
             ax.scatter([x], [y], s=size, color=BLUE, edgecolor="white", linewidth=0.6, zorder=3)
-            ax.text(x, y, name, ha="center", va="center", fontsize=4.0, color="white", zorder=4)
+            ax.text(x, y, name, ha="center", va="center", fontsize=4.0 if len(name) <= 2 else 3.2, color="white", zorder=4)
         else:
             ax.scatter([x], [y], s=size * 0.22, facecolor="white", edgecolor=NEUTRAL, linewidth=0.5, zorder=2)
     ax.set_xlim(-1.42, 1.42)
