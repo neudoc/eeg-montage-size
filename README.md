@@ -39,6 +39,7 @@ No recordings, patient identifiers or derived patient-level data are part of thi
 | Montage size: measures | `k_measures.py`, `k_measure_types.py` | Test R² of the 49 groups of measures for the montage of every size; smallest size that delivers each group; means by kind of measure and over all 773 features |
 | Montage size: single domains | `k_domain.py` | Montages chosen for one feature domain at a time, compared with the representative montage |
 | Montage size: sources | `k_sources.py` | Both criteria by recording system and hospital, and with each source withheld from fitting |
+| Montage size: sources, reported | `k_sources_nooverlap.py` | As `k_sources.py`, with patients who also had recordings in the withheld source removed from fitting and tuning, and the withheld-source model also scored on the same test patients (table 7, figure 5) |
 | Clinical tasks (secondary) | `clinical_caueeg.py` | Two diagnostic tasks on the reserved public data set, with a montage's own and reconstructed features |
 | Montage size: output | `make_tables_k.py`, `make_figures_k.py` | Tables and figures of the montage-size manuscript, generated from the result files |
 
@@ -109,7 +110,7 @@ python k_measures.py summary
 python k_measure_types.py
 python k_domain.py search
 python k_domain.py test
-python k_sources.py
+python k_sources_nooverlap.py
 python clinical_caueeg.py --caueeg <folder of the public data set> --montages best   # needs scikit-learn
 python make_tables_k.py
 python make_figures_k.py

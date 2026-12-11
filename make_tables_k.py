@@ -148,15 +148,18 @@ def main() -> None:
         sizes = sorted(special)
         early = next((k for k in sizes if all(special[j] >= 0.80 for j in sizes if j >= k)), None)
         rows.append([r["domain"], r["measure"], r["min_k_r2_0.50"] or "not reached", r["min_k_r2_0.80"] or "not reached",
+                     r["min_k_ci_0.80"] or "not reached",
                      str(early) if early else ("—" if r["min_k_r2_0.80"] and int(r["min_k_r2_0.80"]) <= 12 else "not by 12"),
                      *[num(r[f"r2_k{k}"], 2) for k in SHOWN]])
         numbers.append(f"table5 {r['domain']} | {r['measure']} min50 {r['min_k_r2_0.50']} min80 {r['min_k_r2_0.80']} ci80 {r['min_k_ci_0.80']} domain-specific80 {early} "
                        + " ".join(f"k{k}={r['r2_k' + str(k)]}" for k in range(2, 20)))
     main_tables.append("**Table 5.** Number of electrodes needed for each of 49 groups of measures of the 19-channel recording. *Approximate from* and *reliable from*: the smallest "
-                       "representative montage from which the mean $R^2$ of the group in the test patients is at least 0.50 and at least 0.80 and stays so for every larger montage. "
+                       "representative montage from which the mean $R^2$ of the group in the test patients is at least 0.50 and at least 0.80 and stays so for every larger montage; "
+                       "*lower limit*: the same for the lower limit of the 95% confidence interval of the mean $R^2$. The sizes refer to the representative montages evaluated "
+                       "(for six or more electrodes the best found, section 2.8). "
                        "*Domain montage*: the same for $R^2 \\geq 0.80$ when the montage of each size (2–12 electrodes) is chosen for the measure's own domain. "
                        "The last columns give the $R^2$ with the representative montages of 2, 4, 6, 8 and 12 electrodes and with all 19.\n\n"
-                       + table(["Domain", "Measure", "Approximate from", "Reliable from", "Reliable from, domain montage", *[f"{k}" for k in SHOWN]], rows))
+                       + table(["Domain", "Measure", "Approximate from", "Reliable from", "Reliable from, lower limit", "Reliable from, domain montage", *[f"{k}" for k in SHOWN]], rows))
 
     # ---- Table 6: domains and number of deliverable measures by size
     counts = {int(r["k"]): r for r in read("measure_counts_by_k_representative.csv")}
@@ -171,10 +174,11 @@ def main() -> None:
                        + table(["Electrodes", "Spectral", "Functional connectivity", "Directed connectivity", "Microstate", "Graph", "Topography", "Reliable", "Approximate", "Not recoverable"], rows))
 
     # ---- Table 7: sources
-    sources = read("sources_by_k.csv")
+    sources = read("sources_nooverlap_by_k.csv")
     rows = []
     for k in (2, 3, 4, 5, 6, 8, 10, 12, 16):
-        for analysis, label in (("test patients of the source", "test patients"), ("source withheld from fitting", "source withheld")):
+        for analysis, label in (("test patients of the source", "test patients"), ("source withheld, test patients", "withheld, same patients"),
+                                ("source withheld from fitting", "withheld, all recordings")):
             part = {r["source"]: r for r in sources if int(r["k"]) == k and r["analysis"] == analysis}
             rows.append([k if label == "test patients" else "", label, *[num(part[s]["feature"]) for s in SOURCE_LABEL], *[num(part[s]["signal"]) for s in SOURCE_LABEL]])
             numbers.append(f"table7 k={k} {label} feature " + " ".join(part[s]["feature"] for s in SOURCE_LABEL) + " signal " + " ".join(part[s]["signal"] for s in SOURCE_LABEL))
@@ -186,10 +190,16 @@ def main() -> None:
             for b in sources if b["analysis"] == "source withheld from fitting" and b["k"] == a["k"] and b["source"] == a["source"]]
     drop_s = [float(a["signal"]) - float(b["signal"]) for a in sources if a["analysis"] == "test patients of the source" and int(a["k"]) < 19
               for b in sources if b["analysis"] == "source withheld from fitting" and b["k"] == a["k"] and b["source"] == a["source"]]
+    drop_same = [float(a["feature"]) - float(b["feature"]) for a in sources if a["analysis"] == "test patients of the source"
+                 for b in sources if b["analysis"] == "source withheld, test patients" and b["k"] == a["k"] and b["source"] == a["source"]]
+    drop_same_s = [float(a["signal"]) - float(b["signal"]) for a in sources if a["analysis"] == "test patients of the source" and int(a["k"]) < 19
+                   for b in sources if b["analysis"] == "source withheld, test patients" and b["k"] == a["k"] and b["source"] == a["source"]]
+    numbers.append(f"sources, same test patients: fitted-with minus withheld feature min {min(drop_same):.4f} max {max(drop_same):.4f} "
+                   f"signal min {min(drop_same_s):.4f} max {max(drop_same_s):.4f}")
     numbers.append(f"sources: largest spread between sources, feature {spread_f:.4f} signal {spread_s:.4f}; fitted-with minus withheld feature min {min(drop):.4f} max {max(drop):.4f} signal min {min(drop_s):.4f} max {max(drop_s):.4f}")
     main_tables.append("**Table 7.** Recording system and hospital. Feature-reconstruction composite and signal-reproduction score of the representative montage of selected sizes: "
-                       "in the test patients of each source, with models fitted on the training patients of all sources; and in all recordings of a source, with models fitted "
-                       "without that source. All sizes are shown in figure 5.\n\n"
+                       "in the test patients of each source, with models fitted on the training patients of all sources; and, with models fitted without that source and without "
+                       "any patient who also had recordings in it, in the same test patients and in all recordings of the source. All sizes are shown in figure 5.\n\n"
                        + table(["Electrodes", "", *[f"Feature: {v}" for v in SOURCE_LABEL.values()], *[f"Signal: {v}" for v in SOURCE_LABEL.values()]], rows))
 
     # ---- Table 8: loss of one electrode of the four-electrode montage (from the four-electrode analysis)
