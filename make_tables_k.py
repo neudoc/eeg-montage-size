@@ -285,7 +285,7 @@ def main() -> None:
                 numbers.append(f"clinical {task} k={k} {own['montage']} own cv {own['cv_auc']} sd {own['cv_sd']} test {own['test_auc']} [{own['test_ci_low']},{own['test_ci_high']}] reconstructed cv {rec['cv_auc']} test {rec['test_auc']}")
     supp.append("**Table S8.** Two clinical tasks on a public, diagnostically labelled data set that took no part in fitting or in the choice of montages. Area under the ROC curve "
                 "with the montage's own features and with the 773 features reconstructed from the montage: stratified five-fold cross-validation grouped by patient and repeated three "
-                "times (mean, standard deviation over repetitions), and the data set's own test division (95% bootstrap confidence interval). The montages are those ranked first by "
+                "times (mean, standard deviation over repetitions), and the data set's own test division (95% confidence interval by bootstrap resampling of recordings). The montages are those ranked first by "
                 "feature reconstruction in the stepwise search of each size.\n\n"
                 + table(["Task", "Electrodes", "Montage", "Cross-validated AUC, own features", "Reconstructed features", "Benchmark test division, own features", "Reconstructed features"], rows))
 
