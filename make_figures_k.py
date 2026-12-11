@@ -214,12 +214,12 @@ def figure_measures() -> None:
 
 def figure_robustness() -> None:
     """Sources at every size, and what a montage chosen for one domain gains."""
-    rows = read("sources_by_k.csv")
+    rows = read("sources_nooverlap_by_k.csv")
     fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.5), gridspec_kw={"wspace": 0.5, "right": 0.86})
     sizes = sorted({int(r["k"]) for r in rows})
     for ax, key, name, tag in ((axes[0], "feature", "Feature-reconstruction composite", "a"), (axes[1], "signal", "Signal-reproduction score", "b")):
         for color, (source, shown) in zip((fs.BLUE, fs.ORANGE, fs.AQUA), SOURCE_LABEL.items()):
-            for analysis, style, marker in (("test patients of the source", "-", "o"), ("source withheld from fitting", (0, (3, 2)), "s")):
+            for analysis, style, marker in (("test patients of the source", "-", "o"), ("source withheld, test patients", (0, (3, 2)), "s")):
                 part = {int(r["k"]): float(r[key]) for r in rows if r["source"] == source and r["analysis"] == analysis}
                 ks = [s for s in sizes if s in part and (key == "feature" or s < 19)]
                 ax.plot(ks, [part[s] for s in ks], color=color, linestyle=style, marker=marker, markersize=2.0, linewidth=1.0,
@@ -230,7 +230,7 @@ def figure_robustness() -> None:
         label(ax, tag)
     handles = [Line2D([], [], color=c, linewidth=1.2, label=n) for c, n in zip((fs.BLUE, fs.ORANGE, fs.AQUA), SOURCE_LABEL.values())]
     handles += [Line2D([], [], color=fs.INK_2, linewidth=1.0, marker="o", markersize=2.5, label="test patients; source used for fitting"),
-                Line2D([], [], color=fs.INK_2, linewidth=1.0, linestyle=(0, (3, 2)), marker="s", markersize=2.5, markerfacecolor="white", label="all recordings; source withheld")]
+                Line2D([], [], color=fs.INK_2, linewidth=1.0, linestyle=(0, (3, 2)), marker="s", markersize=2.5, markerfacecolor="white", label="same test patients; source withheld")]
     fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.06, 0.97), ncol=3, fontsize=6, handlelength=2.2, columnspacing=1.2)
 
     ax = axes[2]
